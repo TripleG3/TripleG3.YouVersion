@@ -1,0 +1,34 @@
+name: publish-nuget
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-test-pack-publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore /p:ContinuousIntegrationBuild=true TripleG3.YouVersion.slnx
+
+      - name: Build
+        run: dotnet build --configuration Release --no-restore TripleG3.YouVersion.slnx
+
+      - name: Test
+        run: dotnet test --configuration Release --no-build TripleG3.YouVersion.slnx
+
+      - name: Pack
+        run: dotnet pack TripleG3.YouVersion/TripleG3.YouVersion.csproj --configuration Release --no-build -o artifacts -p:PackageVersion=1.0.${{ github.run_number }}
+
+      - name: Publish package to NuGet.org
+        run: dotnet nuget push "artifacts/*.nupkg" --api-key "${{ secrets.NUGET_API_KEY }}" --source "https://api.nuget.org/v3/index.json" --skip-duplicate
