@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="TripleG3.YouVersion.IntegrationTests/TripleG3.YouVersion.IntegrationTests.csproj" />
   <Project Path="TripleG3.YouVersion.Tests/TripleG3.YouVersion.Tests.csproj" />
   <Project Path="TripleG3.YouVersion/TripleG3.YouVersion.csproj" />
 </Solution>

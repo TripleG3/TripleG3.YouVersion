@@ -10,7 +10,7 @@ internal sealed class FakeHttpMessageHandler(Func<HttpRequestMessage, HttpRespon
     public static HttpClient CreateClient(Func<HttpRequestMessage, HttpResponseMessage> handler)
         => new(new FakeHttpMessageHandler(handler))
         {
-            BaseAddress = new Uri("https://developers.youversionapi.com/1.0/")
+            BaseAddress = new Uri("https://api.youversion.com/v1/")
         };
 
     public static HttpResponseMessage Json(string content, HttpStatusCode statusCode = HttpStatusCode.OK)
