@@ -10,17 +10,18 @@ A strongly typed .NET client package for the YouVersion v1 REST API with depende
 - `IServiceCollection` extensions for API key, timeout, cache, and `HttpClient` registration.
 - A complete Verse of the Day workflow that resolves and normalizes passage text.
 
-## Supported endpoints
+## Supported operations
 
-- `GET /verse_of_the_days/{day_of_year}`
-- `GET /bibles/{bible_id}/passages/{passage_id}`
-- `GET /bibles?language_ranges[]={language_range}`
-- `GET /bibles/{bible_id}`
-- `GET /bibles/{bible_id}/books`
-- `GET /bibles/{bible_id}/books/{book_usfm}`
-- `GET /bibles/{bible_id}/books/{book_usfm}/chapters`
-- `GET /bibles/{bible_id}/books/{book_usfm}/chapters/{chapter_number}/verses`
-- `GET /highlights`
+| Client method | YouVersion v1 route |
+| --- | --- |
+| `GetVerseOfDayAsync` | `GET /verse_of_the_days/{day_of_year}`, followed by the passage-text route |
+| `GetPassageTextAsync` | `GET /bibles/{bible_id}/passages/{passage_id}` |
+| `GetBiblesAsync` | `GET /bibles?language_ranges[]={language_range}` |
+| `GetBibleAsync` | `GET /bibles/{bible_id}` |
+| `GetBibleBooksAsync` | `GET /bibles/{bible_id}/books` |
+| `GetBibleBookAsync` | `GET /bibles/{bible_id}/books/{book_usfm}` |
+| `GetBibleBookChaptersAsync` | `GET /bibles/{bible_id}/books/{book_usfm}/chapters` |
+| `GetBibleBookChapterVersesAsync` | `GET /bibles/{bible_id}/books/{book_usfm}/chapters/{chapter_number}/verses` |
 
 ## Install
 
@@ -30,7 +31,7 @@ dotnet add package TripleG3.YouVersion
 
 ## Configure and use
 
-The client reads the required `YOUVERSION_API_KEY` environment variable. It reads the optional default Bible ID from `YOUVERSION_BIBLE_ID`; otherwise, Bible ID `206` is used.
+The client targets `https://api.youversion.com/v1/` and sends the required `X-YVP-App-Key` header from `YOUVERSION_API_KEY`. Consumers must supply that environment variable or set `YouVersionOptions.ApiKey` directly. The optional `YOUVERSION_BIBLE_ID` environment variable changes the default Bible ID; otherwise, Bible ID `206` is used.
 
 ```powershell
 $env:YOUVERSION_API_KEY = "YOUR_API_KEY"
@@ -51,12 +52,15 @@ var client = provider.GetRequiredService<IYouVersionClient>();
 
 var verseOfDay = await client.GetVerseOfDayAsync();
 var bibles = await client.GetBiblesAsync(new GetBiblesRequest(["en"]));
+var passage = await client.GetPassageTextAsync(206, "JHN.3.16");
 
 if (verseOfDay.Available)
 {
     Console.WriteLine($"{verseOfDay.Reference}: {verseOfDay.Content}");
 }
 ```
+
+`GetBiblesAsync` requires at least one language range. Bible IDs are integers, and passage IDs are URL-encoded by the client.
 
 By default, `GetVerseOfDayAsync` uses the current local calendar date and the configured Bible ID. A date or Bible can be selected explicitly:
 
@@ -70,6 +74,10 @@ var verseOfDay = await client.GetVerseOfDayAsync(
 The client calls `GET /verse_of_the_days/{dayOfYear}`, URL-encodes its `passage_id`, and then calls the text passage endpoint with headings and notes disabled. Passage whitespace is collapsed before `VerseOfDayResult` is returned.
 
 Successful results are cached in process by date and Bible ID. The default connect and request timeouts are four and six seconds. Non-success responses or a missing passage ID return `Available = false` and `Content = "Unavailable"`. If a passage has no content, `Content` falls back to its reference and then its passage ID.
+
+## Package readme
+
+This root `README.md` is embedded as the NuGet package readme, so the same setup, usage, and migration guidance is displayed on the package page after publishing.
 
 ## Manual integration tests
 

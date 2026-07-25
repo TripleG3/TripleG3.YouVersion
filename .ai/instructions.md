@@ -8,3 +8,4 @@
 - 2026-07-25: Use `Invoke-YouVersionIntegrationTests.ps1` to load the ignored local `.env` for manually invoked live tests; do not add credentials to test code, CI, or version control.
 - 2026-07-25: Treat v1 Bible IDs as integers and require `language_ranges[]` when listing Bibles. Do not reintroduce retired Versions or Bearer-token Highlights endpoints to this app-key client.
 - 2026-07-25: Resolve the API key exclusively from the required `YOUVERSION_API_KEY` environment variable.
+- 2026-07-25: Keep the root README accurate for every public client operation and retain it as the NuGet package readme through `PackageReadmeFile` and the packed root README item.
