@@ -68,11 +68,8 @@ public static class ServiceCollectionExtensions
     {
         if (string.IsNullOrWhiteSpace(options.ApiKey))
         {
-            var apiKey = Environment.GetEnvironmentVariable(YouVersionConstants.ApiKeyEnvironmentVariable);
-            var lighthouseApiKey = Environment.GetEnvironmentVariable(YouVersionConstants.LighthouseApiKeyEnvironmentVariable);
-            options.ApiKey = !string.IsNullOrWhiteSpace(apiKey)
-                ? apiKey
-                : lighthouseApiKey ?? string.Empty;
+            options.ApiKey = Environment.GetEnvironmentVariable(YouVersionConstants.ApiKeyEnvironmentVariable)
+                ?? string.Empty;
         }
 
         var configuredBibleId = Environment.GetEnvironmentVariable(YouVersionConstants.BibleIdEnvironmentVariable);

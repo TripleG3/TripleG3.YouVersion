@@ -30,7 +30,7 @@ dotnet add package TripleG3.YouVersion
 
 ## Configure and use
 
-The client reads `YOUVERSION_API_KEY` first and falls back to `LIGHTHOUSE_YOUVERSION_API_KEY`. It reads the optional default Bible ID from `YOUVERSION_BIBLE_ID`; otherwise, Bible ID `206` is used.
+The client reads the required `YOUVERSION_API_KEY` environment variable. It reads the optional default Bible ID from `YOUVERSION_BIBLE_ID`; otherwise, Bible ID `206` is used.
 
 ```powershell
 $env:YOUVERSION_API_KEY = "YOUR_API_KEY"

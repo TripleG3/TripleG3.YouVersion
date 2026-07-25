@@ -36,16 +36,14 @@ public class ServiceCollectionExtensionsTests
     }
 
     [Fact]
-    public void AddYouVersionClient_UsesContractEnvironmentVariables()
+    public void AddYouVersionClient_UsesYouVersionEnvironmentVariables()
     {
-        var originalLighthouseApiKey = Environment.GetEnvironmentVariable(YouVersionConstants.LighthouseApiKeyEnvironmentVariable);
         var originalApiKey = Environment.GetEnvironmentVariable(YouVersionConstants.ApiKeyEnvironmentVariable);
         var originalBibleId = Environment.GetEnvironmentVariable(YouVersionConstants.BibleIdEnvironmentVariable);
 
         try
         {
-            Environment.SetEnvironmentVariable(YouVersionConstants.LighthouseApiKeyEnvironmentVariable, "lighthouse-token");
-            Environment.SetEnvironmentVariable(YouVersionConstants.ApiKeyEnvironmentVariable, "fallback-token");
+            Environment.SetEnvironmentVariable(YouVersionConstants.ApiKeyEnvironmentVariable, "youversion-token");
             Environment.SetEnvironmentVariable(YouVersionConstants.BibleIdEnvironmentVariable, "42");
 
             var services = new ServiceCollection();
@@ -54,14 +52,38 @@ public class ServiceCollectionExtensionsTests
             using var provider = services.BuildServiceProvider();
             var options = provider.GetRequiredService<IOptions<YouVersionOptions>>().Value;
 
-            Assert.Equal("fallback-token", options.ApiKey);
+            Assert.Equal("youversion-token", options.ApiKey);
             Assert.Equal(42, options.BibleId);
         }
         finally
         {
-            Environment.SetEnvironmentVariable(YouVersionConstants.LighthouseApiKeyEnvironmentVariable, originalLighthouseApiKey);
             Environment.SetEnvironmentVariable(YouVersionConstants.ApiKeyEnvironmentVariable, originalApiKey);
             Environment.SetEnvironmentVariable(YouVersionConstants.BibleIdEnvironmentVariable, originalBibleId);
+        }
+    }
+
+    [Fact]
+    public void AddYouVersionClient_RejectsTheObsoleteLighthouseEnvironmentVariable()
+    {
+        const string lighthouseApiKeyEnvironmentVariable = "LIGHTHOUSE_YOUVERSION_API_KEY";
+        var originalApiKey = Environment.GetEnvironmentVariable(YouVersionConstants.ApiKeyEnvironmentVariable);
+        var originalLighthouseApiKey = Environment.GetEnvironmentVariable(lighthouseApiKeyEnvironmentVariable);
+
+        try
+        {
+            Environment.SetEnvironmentVariable(YouVersionConstants.ApiKeyEnvironmentVariable, null);
+            Environment.SetEnvironmentVariable(lighthouseApiKeyEnvironmentVariable, "obsolete-token");
+
+            var services = new ServiceCollection();
+            services.AddYouVersionClient();
+
+            using var provider = services.BuildServiceProvider();
+            Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IOptions<YouVersionOptions>>().Value);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(YouVersionConstants.ApiKeyEnvironmentVariable, originalApiKey);
+            Environment.SetEnvironmentVariable(lighthouseApiKeyEnvironmentVariable, originalLighthouseApiKey);
         }
     }
 }
